@@ -188,6 +188,7 @@ class Bot:
             spend = min(self.equity // 50, int(self.cash * 0.9), room)
             if spend >= self.min_notional:
                 return [self.buy_order(best, spend)]
+            return orders
         for symbol, (qty, _cost) in self.positions.items():
             if qty > 10:
                 return [self.sell_order(symbol, qty // 10)]
