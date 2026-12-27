@@ -177,17 +177,18 @@ class Bot:
             return orders
         if self.orders_sent + len(orders) >= 10 or orders:
             return orders
-        best = None
-        best_score = None
+        ranked = []
         for symbol in self.symbols:
             s = self.score(symbol)
-            if s is not None and (best_score is None or s > best_score):
-                best, best_score = symbol, s
-        if best is not None:
-            room = self.max_weight_bps * self.equity // 10000 - self.held_value(best)
+            if s is not None:
+                ranked.append((s, symbol))
+        ranked.sort(reverse=True)
+        for _s, symbol in ranked:
+            room = self.max_weight_bps * self.equity // 10000 - self.held_value(symbol)
             spend = min(self.equity // 50, int(self.cash * 0.9), room)
             if spend >= self.min_notional:
-                return [self.buy_order(best, spend)]
+                return [self.buy_order(symbol, spend)]
+        if ranked:
             return orders
         for symbol, (qty, _cost) in self.positions.items():
             if qty > 10:
